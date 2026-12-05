@@ -1,9 +1,10 @@
-import { ambienteBase, terrenoAntigo } from "./ambiente"
+import { ambienteBase, EMISSOR_PADRAO, terrenoAntigo } from "./ambiente"
 import { luzBase } from "./luz"
 import type {
   CenaSalva,
   ConfigAmbiente,
   ConfigLuz,
+  Emissor,
   EstadoDaCena,
   GrupoCena,
   LuzPontual,
@@ -12,6 +13,7 @@ import type {
   ObjetoCena,
   PontoCamera,
   Terreno,
+  TipoEmissor,
   TrilhaCena,
   Vec3,
   VistaCamera,
@@ -65,8 +67,10 @@ function validarLuz(l: unknown): ConfigLuz {
   return {
     ambienteCor: ehTexto(l.ambienteCor) ? l.ambienteCor : padrao.ambienteCor,
     ambienteIntensidade: ehNumero(l.ambienteIntensidade) ? l.ambienteIntensidade : padrao.ambienteIntensidade,
+    solCor: ehTexto(l.solCor) ? l.solCor : padrao.solCor,
     solIntensidade: ehNumero(l.solIntensidade) ? l.solIntensidade : padrao.solIntensidade,
     solPosicao: ehVec3(l.solPosicao) ? l.solPosicao : padrao.solPosicao,
+    sombraArea: ehNumero(l.sombraArea) && l.sombraArea >= 5 && l.sombraArea <= 300 ? l.sombraArea : padrao.sombraArea,
     pontuais: Array.isArray(l.pontuais)
       ? l.pontuais.map(validarLuzPontual).filter((x): x is LuzPontual => x !== null)
       : [],
@@ -89,6 +93,30 @@ function validarAmbiente(a: unknown): ConfigAmbiente {
     ceuHorizonte: ehTexto(a.ceuHorizonte) ? a.ceuHorizonte : padrao.ceuHorizonte,
     ceuBase: ehTexto(a.ceuBase) ? a.ceuBase : padrao.ceuBase,
     estrelas: typeof a.estrelas === "boolean" ? a.estrelas : padrao.estrelas,
+    emissores: Array.isArray(a.emissores)
+      ? a.emissores.map(validarEmissor).filter((x): x is Emissor => x !== null).slice(0, 200)
+      : [],
+  }
+}
+
+const TIPOS_EMISSOR: TipoEmissor[] = ["fumaca", "vapor", "nevoa", "brilho", "passaros"]
+
+function validarEmissor(e: unknown): Emissor | null {
+  if (!ehObjeto(e) || !ehTexto(e.id) || !TIPOS_EMISSOR.includes(e.tipo as TipoEmissor) || !ehVec3(e.posicao)) return null
+  const tipo = e.tipo as TipoEmissor
+  const padrao = EMISSOR_PADRAO[tipo]
+  const limitar = (n: unknown, min: number, max: number, p: number) => (ehNumero(n) ? Math.min(max, Math.max(min, n)) : p)
+  return {
+    id: e.id,
+    nome: ehTexto(e.nome) ? e.nome : tipo,
+    tipo,
+    posicao: e.posicao,
+    area: ehVec3(e.area) ? e.area : padrao.area,
+    altura: limitar(e.altura, 0, 100, padrao.altura),
+    quantidade: Math.round(limitar(e.quantidade, 0, 2000, padrao.quantidade)),
+    tamanho: limitar(e.tamanho, 0.01, 20, padrao.tamanho),
+    cor: ehTexto(e.cor) ? e.cor : padrao.cor,
+    opacidade: limitar(e.opacidade, 0, 1, padrao.opacidade),
   }
 }
 

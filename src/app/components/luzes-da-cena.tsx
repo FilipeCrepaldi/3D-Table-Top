@@ -9,8 +9,8 @@ import type { Qualidade, Vec3 } from "@/lib/tipos"
 
 const TAMANHO_SOMBRA: Record<Qualidade, [number, number]> = {
   baixa: [512, 512],
-  media: [1024, 1024],
-  alta: [2048, 2048],
+  media: [2048, 2048],
+  alta: [4096, 4096],
 }
 
 const COR_SOL = "#ffe27a"
@@ -51,6 +51,11 @@ export default function LuzesDaCena() {
 
   const solSelecionado = selecionadaId === "sol"
 
+  // A sombra do sol cobre um quadrado de 2 x sombraArea em volta da origem. A câmera de sombra
+  // fica na posição do sol, então ela precisa enxergar até o outro lado dessa área.
+  const area = luz.sombraArea
+  const distanciaSol = Math.hypot(...luz.solPosicao)
+
   return (
     <>
       <ambientLight color={luz.ambienteCor} intensity={luz.ambienteIntensidade} />
@@ -59,15 +64,20 @@ export default function LuzesDaCena() {
       <group ref={solSelecionado ? setAlvo : undefined} position={luz.solPosicao}>
         {/* key: o tamanho do mapa de sombras só muda recriando a luz */}
         <directionalLight
-          key={qualidade}
+          key={`${qualidade}-${area}`}
+          color={luz.solCor}
           intensity={luz.solIntensidade}
           castShadow={qualidade !== "baixa"}
           shadow-mapSize={TAMANHO_SOMBRA[qualidade]}
-          shadow-camera-left={-15}
-          shadow-camera-right={15}
-          shadow-camera-top={15}
-          shadow-camera-bottom={-15}
-          shadow-camera-far={100}
+          shadow-camera-left={-area}
+          shadow-camera-right={area}
+          shadow-camera-top={area}
+          shadow-camera-bottom={-area}
+          shadow-camera-near={0.5}
+          shadow-camera-far={distanciaSol + area * 2}
+          // áreas grandes espalham cada pixel da sombra por mais chão: compensa para não "manchar"
+          shadow-bias={-0.0004}
+          shadow-normalBias={Math.max(0.02, area / 600)}
         />
         {!apresentando && (
           <mesh onClick={clicar("sol")}>

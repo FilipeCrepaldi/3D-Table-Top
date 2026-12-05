@@ -2,17 +2,98 @@
  {
   "arquivo": "Portal",
   "nome": "Portal de teletransporte",
-  "tipo": "Portal"
+  "tipo": "Portal",
+  "ext": ".gltf"
  },
  {
   "arquivo": "Painel_Missoes",
   "nome": "Painel de missões",
-  "tipo": "Painel"
+  "tipo": "Painel",
+  "ext": ".gltf"
  },
  {
   "arquivo": "Arco",
   "nome": "Arco de entrada",
-  "tipo": "Arco"
+  "tipo": "Arco",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Simbolo_Lanterna",
+  "nome": "Símbolo do arco: lanterna (Arco das Lanternas)",
+  "tipo": "Símbolo",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Simbolo_Pao",
+  "nome": "Símbolo do arco: pão (Arco do Pão)",
+  "tipo": "Símbolo",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Simbolo_Fita",
+  "nome": "Símbolo do arco: fita (Arco das Fitas)",
+  "tipo": "Símbolo",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Simbolo_EspadaEscudo",
+  "nome": "Símbolo do arco: espada com escudo (Arco da Primeira Guarda)",
+  "tipo": "Símbolo",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Lanterna_Parede",
+  "nome": "Lanterna de parede",
+  "tipo": "Luz",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Poste_Lanterna",
+  "nome": "Poste com lanterna",
+  "tipo": "Luz",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Cestos_Pao",
+  "nome": "Banco com cestos de pão",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Varal",
+  "nome": "Varal com roupas (10 m)",
+  "tipo": "Varal",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Lousa",
+  "nome": "Lousa preta de parede",
+  "tipo": "Educação",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Boneco_Treino",
+  "nome": "Boneco de treino",
+  "tipo": "Treino",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Barril",
+  "nome": "Barril",
+  "tipo": "Barril",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Saco",
+  "nome": "Saco de grãos",
+  "tipo": "Saco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Floreira",
+  "nome": "Floreira com flores",
+  "tipo": "Flor",
+  "ext": ".glb"
  },
  {
   "arquivo": "Casa_A",

@@ -5,8 +5,10 @@ export function luzBase(): ConfigLuz {
   return {
     ambienteCor: "#ffffff",
     ambienteIntensidade: 0.5,
+    solCor: "#ffffff",
     solIntensidade: 1.2,
     solPosicao: [5, 10, 5],
+    sombraArea: 15,
     pontuais: [],
   }
 }

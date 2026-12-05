@@ -131,12 +131,37 @@ export type LuzPontual = {
 export type ConfigLuz = {
   ambienteCor: string
   ambienteIntensidade: number
+  /** Cor da luz do sol (ex.: quente de manhã, dourada no entardecer, azulada à noite) */
+  solCor: string
   solIntensidade: number
   solPosicao: Vec3
+  /** Metade do lado da área que recebe sombra do sol, em metros, centrada na origem */
+  sombraArea: number
   pontuais: LuzPontual[]
 }
 
 export type TipoParticula = "nenhuma" | "poeira" | "chuva" | "neve"
+
+/** Partículas presas a um lugar da cena (ao contrário de chuva e neve, que cobrem tudo). */
+export type TipoEmissor = "fumaca" | "vapor" | "nevoa" | "brilho" | "passaros"
+
+export type Emissor = {
+  id: string
+  nome: string
+  tipo: TipoEmissor
+  /** Centro de onde as partículas saem (para pássaros: o centro do voo) */
+  posicao: Vec3
+  /** Meias medidas da região de onde saem, em x, y e z (para pássaros: raio do voo em x/z e variação de altura em y) */
+  area: Vec3
+  /** Até que altura sobem acima da posição (fumaça, vapor, brilho) */
+  altura: number
+  quantidade: number
+  /** Tamanho de cada partícula, em metros */
+  tamanho: number
+  cor: string
+  /** 0 a 1 */
+  opacidade: number
+}
 
 /** Atmosfera da cena: névoa e partículas. */
 export type ConfigAmbiente = {
@@ -151,6 +176,8 @@ export type ConfigAmbiente = {
   ceuHorizonte: string
   ceuBase: string
   estrelas: boolean
+  /** Fumaça de chaminés, vapor, névoa local, brilho, pássaros... (variam com o estado da cena) */
+  emissores: Emissor[]
 }
 
 /** O chão da cena: uma cor de fundo e, por cima, a pintura feita com o pincel. */

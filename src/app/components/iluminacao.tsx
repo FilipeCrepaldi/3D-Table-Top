@@ -44,6 +44,9 @@ export default function Iluminacao() {
       <fieldset style={{ margin: "8px 0", padding: 6, border: selecionadaId === "sol" ? DESTAQUE : undefined }}>
         <legend>☀ Sol (direcional)</legend>
         <button onClick={() => selecionarLuz("sol")}>Selecionar na cena</button>
+        <label style={{ display: "block", margin: "4px 0" }}>
+          Cor <input type="color" value={luz.solCor} onChange={(e) => atualizarLuz({ solCor: e.target.value })} />
+        </label>
         <CampoNumero
           rotulo="Intensidade"
           valor={luz.solIntensidade}
@@ -56,6 +59,13 @@ export default function Iluminacao() {
           valor={luz.solPosicao}
           passo={1}
           aoMudar={(solPosicao) => atualizarLuz({ solPosicao })}
+        />
+        <CampoNumero
+          rotulo="Área com sombra (metros a partir do centro)"
+          valor={luz.sombraArea}
+          passo={5}
+          minimo={5}
+          aoMudar={(n) => atualizarLuz({ sombraArea: Math.min(300, Math.max(5, n)) })}
         />
       </fieldset>
 

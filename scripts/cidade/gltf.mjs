@@ -4,6 +4,7 @@
 // Cada modelo é uma lista de partes { geometria, material }. As partes do mesmo material
 // são unidas numa só malha, então um modelo inteiro custa poucas chamadas de desenho.
 import { Document, NodeIO } from "@gltf-transform/core"
+import { readFileSync, writeFileSync } from "node:fs"
 import { KHRMaterialsUnlit } from "@gltf-transform/extensions"
 import * as THREE from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
@@ -23,9 +24,11 @@ export function linear(hex) {
  *  semLuz: não recebe iluminação (cor "pura", bom para brilhos)
  *  liso: sombreamento suave (sem facetas)
  *  rugosidade, metal: PBR
+ *  textura: do pacote medieval ("Brick", "Plaster"...) ou nossa ("cidade:PedraClara"); a cor tinge
+ *  metrosPorTextura: quantos metros uma repetição da textura cobre (padrão 2)
  */
 export function material(nome, cor, opcoes = {}) {
-  return { nome, cor, rugosidade: 0.9, metal: 0, alfa: 1, forca: 1, liso: false, ...opcoes }
+  return { nome, cor, rugosidade: 0.9, metal: 0, alfa: 1, forca: 1, liso: false, metrosPorTextura: 2, ...opcoes }
 }
 
 /** Uma parte do modelo: a geometria (já posicionada) e o material. */
@@ -60,16 +63,57 @@ function normalizar(g, liso, comCor) {
   return geo
 }
 
+// Coordenadas de textura por projeção em caixa: cada face usa o plano mais alinhado a ela.
+// Serve bem para peças facetadas de pedra (a textura não estica nas paredes nem no topo).
+function uvCaixa(geo, metros) {
+  const pos = geo.attributes.position
+  const nor = geo.attributes.normal
+  const uv = new Float32Array(pos.count * 2)
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(nor.getX(i))
+    const ay = Math.abs(nor.getY(i))
+    const az = Math.abs(nor.getZ(i))
+    let u, v
+    if (ay >= ax && ay >= az) [u, v] = [pos.getX(i), pos.getZ(i)]
+    else if (ax >= az) [u, v] = [pos.getZ(i), pos.getY(i)]
+    else [u, v] = [pos.getX(i), pos.getY(i)]
+    uv[i * 2] = u / metros
+    uv[i * 2 + 1] = -v / metros
+  }
+  return uv
+}
+
+const PASTA_TEXTURAS = "public/models/medieval"
+
 /**
- * Escreve um .glb com as partes dadas.
+ * Escreve o modelo. Sem texturas sai um .glb (arquivo único); com texturas sai um .gltf + .bin
+ * que aponta para as texturas do pacote medieval (../medieval/), sem copiá-las.
+ * `caminho` vem sem extensão. Devolve a extensão usada.
  * Origem do modelo: o ponto (0, 0, 0) das geometrias.
  */
-export async function salvarGlb(caminho, nome, partes) {
+export async function salvarModelo(caminho, nome, partes) {
   const doc = new Document()
-  doc.createBuffer()
+  doc.createBuffer().setURI(`${nome}.bin`)
   const unlit = doc.createExtension(KHRMaterialsUnlit)
   const cena = doc.createScene(nome)
   const malha = doc.createMesh(nome)
+  const texturas = new Map()
+  // "T_Brick_BaseColor" -> textura do pacote medieval; "cidade:PedraClara" -> textura nossa
+  const textura = (arquivo) => {
+    if (!texturas.has(arquivo)) {
+      const nossa = arquivo.startsWith("cidade:")
+      const nome = nossa ? arquivo.slice(7) : arquivo
+      texturas.set(
+        arquivo,
+        doc
+          .createTexture(nome)
+          .setMimeType("image/png")
+          .setURI(nossa ? `texturas/${nome}.png` : `../medieval/${nome}.png`)
+          .setImage(readFileSync(nossa ? `public/models/cidade/texturas/${nome}.png` : `${PASTA_TEXTURAS}/${nome}.png`)),
+      )
+    }
+    return texturas.get(arquivo)
+  }
 
   // agrupa por material
   const porMaterial = new Map()
@@ -97,6 +141,12 @@ export async function salvarGlb(caminho, nome, partes) {
       material.setEmissiveFactor(e)
     }
     if (mat.semLuz) material.setExtension("KHR_materials_unlit", unlit.createUnlit())
+    if (mat.textura?.startsWith("cidade:")) {
+      material.setBaseColorTexture(textura(mat.textura))
+    } else if (mat.textura) {
+      material.setBaseColorTexture(textura(`T_${mat.textura}_BaseColor`))
+      material.setNormalTexture(textura(`T_${mat.textura}_Normal`))
+    }
 
     const prim = doc
       .createPrimitive()
@@ -107,11 +157,27 @@ export async function salvarGlb(caminho, nome, partes) {
     if (comCor) {
       prim.setAttribute("COLOR_0", doc.createAccessor().setType("VEC3").setArray(new Float32Array(unida.attributes.color.array)))
     }
+    if (mat.textura) {
+      prim.setAttribute("TEXCOORD_0", doc.createAccessor().setType("VEC2").setArray(uvCaixa(unida, mat.metrosPorTextura)))
+    }
     malha.addPrimitive(prim)
   }
 
   cena.addChild(doc.createNode(nome).setMesh(malha))
-  await new NodeIO().registerExtensions([KHRMaterialsUnlit]).write(caminho, doc)
+  const io = new NodeIO().registerExtensions([KHRMaterialsUnlit])
+  if (texturas.size === 0) {
+    await io.write(`${caminho}.glb`, doc)
+    return ".glb"
+  }
+  const { json, resources } = await io.writeJSON(doc)
+  writeFileSync(`${caminho}.gltf`, JSON.stringify(json))
+  writeFileSync(`${caminho}.bin`, resources[`${nome}.bin`])
+  return ".gltf"
+}
+
+/** Atalho para quem precisa de um .glb sem texturas (ex.: peças internas). */
+export async function salvarGlb(caminho, nome, partes) {
+  return salvarModelo(caminho.replace(/\.glb$/, ""), nome, partes)
 }
 
 export { THREE }

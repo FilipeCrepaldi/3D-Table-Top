@@ -440,7 +440,7 @@ export const useCena = create<EstadoCena>((set) => ({
         id: crypto.randomUUID(),
         nome: nomeFinal,
         luz: structuredClone(s.luz),
-        ambiente: { ...s.ambiente },
+        ambiente: structuredClone(s.ambiente),
         trilhas: s.trilhas.map((t) => ({ trilhaId: t.id, tocando: t.tocando, volume: t.volume })),
       }
       return { estados: [...s.estados.filter((e) => e.nome !== nomeFinal), estado] }
@@ -456,7 +456,7 @@ export const useCena = create<EstadoCena>((set) => ({
         const guardada = estado.trilhas.find((e) => e.trilhaId === t.id)
         return guardada ? { ...t, tocando: guardada.tocando, volume: guardada.volume } : { ...t, tocando: false }
       })
-      return { luz: structuredClone(estado.luz), ambiente: { ...estado.ambiente }, trilhas }
+      return { luz: structuredClone(estado.luz), ambiente: structuredClone(estado.ambiente), trilhas }
     }),
 
   removerEstado: (id) => set((s) => ({ estados: s.estados.filter((e) => e.id !== id) })),

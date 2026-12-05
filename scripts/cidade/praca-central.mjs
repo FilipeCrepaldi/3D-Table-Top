@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto"
 import { writeFileSync } from "node:fs"
 import sharp from "sharp"
 import { CASAS } from "./casas-medidas.mjs"
+import { ARCO_TOPO } from "./medidas.mjs"
 
 const PI = Math.PI
 const SAIDA = "exemplos/Cidade_dos_Comecos_Praca_Central.tabletop.json"
@@ -64,12 +65,17 @@ objeto("cidade/Painel_Missoes", "Painel de missões", [20, 0, 0], olharPara(20, 
 // --- Os quatro arcos (1.6) [CANÔNICO]: de frente para o centro ---
 const gArcos = grupo("Arcos")
 const ARCOS = [
-  { nome: "Arco das Lanternas (norte)", pos: [0, 0, -ARCO_DIST] },
-  { nome: "Arco do Pão (sul)", pos: [0, 0, ARCO_DIST] },
-  { nome: "Arco das Fitas (leste)", pos: [ARCO_DIST, 0, 0] },
-  { nome: "Arco da Primeira Guarda (oeste)", pos: [-ARCO_DIST, 0, 0] },
+  { nome: "Arco das Lanternas (norte)", pos: [0, 0, -ARCO_DIST], simbolo: "Lanterna", rotulo: "lanterna" },
+  { nome: "Arco do Pão (sul)", pos: [0, 0, ARCO_DIST], simbolo: "Pao", rotulo: "pão" },
+  { nome: "Arco das Fitas (leste)", pos: [ARCO_DIST, 0, 0], simbolo: "Fita", rotulo: "fita" },
+  { nome: "Arco da Primeira Guarda (oeste)", pos: [-ARCO_DIST, 0, 0], simbolo: "EspadaEscudo", rotulo: "espada com escudo" },
 ]
-for (const a of ARCOS) objeto("cidade/Arco", a.nome, a.pos, olharPara(a.pos[0], a.pos[2]), { grupoId: gArcos })
+for (const a of ARCOS) {
+  const rot = olharPara(a.pos[0], a.pos[2])
+  objeto("cidade/Arco", a.nome, a.pos, rot, { grupoId: gArcos })
+  // símbolo esculpido no topo (passada 5)
+  objeto(`cidade/Simbolo_${a.simbolo}`, `Símbolo: ${a.rotulo}`, [a.pos[0], ARCO_TOPO, a.pos[2]], rot, { grupoId: gArcos })
+}
 
 // --- Anel de casas (1.7) [CANÔNICO]: entre 36 e 46 m, fachada para a praça, ruas livres ---
 // Sorteio com semente: a cena sai igual toda vez que o script roda.
@@ -145,13 +151,233 @@ for (const q of QUADRANTES) {
     }
     n++
     objeto(`cidade/${tipo}`, `Casa ${q.nome} ${n}`, [round(x), 0, round(z)], round(rot), { grupoId: gq })
-    colocadas.push({ tipo, x, z })
+    colocadas.push({ tipo, x, z, rot, quadrante: q.nome, de: centro - meiaLargura, ate: centro + meiaLargura, raio })
     angulo = centro + meiaLargura + (1.2 + sorte() * 1.8) / raio // vão de 1,2 a 3 m entre casas
   }
 }
 
 function round(n) {
   return Math.round(n * 1000) / 1000
+}
+const r3 = (v) => v.map(round)
+
+// ---------------------------------------------------------------------------
+// Paredes das casas que dão para cada rua (para os indícios dos distritos, seção 1.6)
+// ---------------------------------------------------------------------------
+// Eixo X local de uma casa no mundo (a fachada é +Z local)
+const eixoX = (rot) => [Math.cos(rot), -Math.sin(rot)]
+const eixoZ = (rot) => [Math.sin(rot), Math.cos(rot)]
+const larguraParede = (tipo) => CASAS[tipo].largura * 2 // parede a parede, sem o beiral
+const fundoParede = (tipo) => CASAS[tipo].fundo * 2
+
+/**
+ * A parede lateral de uma casa voltada para a rua. Devolve um ponto na parede (a `ao` metros
+ * do meio, no sentido da fachada) e a rotação para um objeto "olhar" para a rua.
+ */
+function paredeParaRua(casa, eixoRua, afastamento = 0.1, ao = 0) {
+  const [ex, ez] = eixoX(casa.rot)
+  const [fx, fz] = eixoZ(casa.rot)
+  // para que lado fica a rua
+  const paraRua = eixoRua === "z" ? [-Math.sign(casa.x), 0] : [0, -Math.sign(casa.z)]
+  const lado = ex * paraRua[0] + ez * paraRua[1] > 0 ? 1 : -1
+  const d = larguraParede(casa.tipo) / 2 + afastamento
+  return {
+    x: casa.x + lado * ex * d + fx * ao,
+    z: casa.z + lado * ez * d + fz * ao,
+    rot: Math.atan2(lado * ex, lado * ez),
+  }
+}
+
+/** As duas casas que ladeiam uma rua (a mais próxima do eixo de cada lado). */
+function casasDaRua(direcao) {
+  const filtro = {
+    norte: (c) => c.z < -20,
+    sul: (c) => c.z > 20,
+    leste: (c) => c.x > 20,
+    oeste: (c) => c.x < -20,
+  }[direcao]
+  const eixo = direcao === "norte" || direcao === "sul" ? "z" : "x"
+  const dist = (c) => (eixo === "z" ? Math.abs(c.x) : Math.abs(c.z))
+  const lado = (c) => (eixo === "z" ? Math.sign(c.x) : Math.sign(c.z))
+  const candidatas = colocadas.filter(filtro)
+  const melhor = (sinal) => candidatas.filter((c) => lado(c) === sinal).sort((a, b) => dist(a) - dist(b))[0]
+  return { eixo, casas: [melhor(-1), melhor(1)].filter(Boolean) }
+}
+
+const luzesNoturnas = [] // luzes que só acendem à noite (lanternas e postes)
+const gIndicios = grupo("Indícios dos distritos")
+
+// Logo depois do anel, cada rua ganha uma fachada de cada lado (de 47 a 55 m), virada para a rua.
+// É nelas que ficam os indícios: assim eles aparecem para quem olha da praça através do arco.
+const gRuas = grupo("Começo das ruas (fachadas dos indícios)")
+const RUA_CASA = { norte: "Casa_B", sul: "Casa_A", leste: "Casa_C", oeste: "Casa_F" }
+const fachadasDaRua = {}
+for (const [direcao, tipo] of Object.entries(RUA_CASA)) {
+  const m = CASAS[tipo]
+  const meiaRua = LARGURA_RUA[direcao] / 2
+  const dist = meiaRua + 0.8 + m.z / 2 // calçada de 0,8 m até o beiral
+  const ao = 51 // meio do trecho entre 47 e 55 m
+  fachadasDaRua[direcao] = [-1, 1].map((lado) => {
+    let x, z
+    if (direcao === "norte" || direcao === "sul") [x, z] = [lado * dist, direcao === "norte" ? -ao : ao]
+    else [x, z] = [direcao === "leste" ? ao : -ao, lado * dist]
+    const rot = direcao === "norte" || direcao === "sul" ? olharPara(x, z, 0, z) : olharPara(x, z, x, 0)
+    const nome = { norte: "Loja da Alameda", sul: "Padaria da Travessa", leste: "Casa da Rua dos Varais", oeste: "Casa da Rua da Lousa" }[direcao]
+    objeto(`cidade/${tipo}`, nome, [round(x), 0, round(z)], round(rot), { grupoId: gRuas })
+    const W = m.largura * 2
+    const D = m.fundo * 2
+    const porta = -W / 2 + 1 + Math.floor((m.largura - 1) / 2) * 2 // x local da porta
+    // ponto na fachada (lx ao longo da fachada, afastado `af` da parede)
+    const naFachada = (lx, af = 0.1) => {
+      const [ex, ez] = eixoX(rot)
+      const [fx, fz] = eixoZ(rot)
+      return [x + ex * lx + fx * (D / 2 + af), z + ez * lx + fz * (D / 2 + af)]
+    }
+    return { x, z, rot, W, D, porta, naFachada }
+  })
+}
+
+// Norte [CANÔNICO]: lanternas penduradas nas fachadas da Alameda, uma por loja
+for (const f of fachadasDaRua.norte) {
+  const [x, z] = f.naFachada(f.porta + 1.05)
+  objeto("cidade/Lanterna_Parede", "Lanterna da Alameda", [round(x), 2.75, round(z)], round(f.rot), { grupoId: gIndicios })
+  luzesNoturnas.push({
+    nome: "Lanterna da Alameda",
+    posicao: r3([x + Math.sin(f.rot) * 0.55, 2.3, z + Math.cos(f.rot) * 0.55]),
+    intensidade: 10,
+    alcance: 10,
+  })
+}
+// as casas do anel que ladeiam a Alameda também são lojas: uma lanterna na parede da rua
+{
+  const { eixo, casas } = casasDaRua("norte")
+  for (const c of casas) {
+    const p = paredeParaRua(c, eixo, 0.1, -0.6)
+    objeto("cidade/Lanterna_Parede", "Lanterna da Alameda", [round(p.x), 2.7, round(p.z)], round(p.rot), { grupoId: gIndicios })
+    luzesNoturnas.push({
+      nome: "Lanterna da Alameda",
+      posicao: r3([p.x + Math.sin(p.rot) * 0.55, 2.25, p.z + Math.cos(p.rot) * 0.55]),
+      intensidade: 10,
+      alcance: 10,
+    })
+  }
+}
+
+// Sul [CANÔNICO]: cestos de pão nas portas (e o cheiro chegando à praça: vapor leve)
+const vaporPao = []
+for (const f of fachadasDaRua.sul) {
+  const [x, z] = f.naFachada(f.porta + 1.35, 0.45)
+  objeto("cidade/Cestos_Pao", "Cestos de pão", [round(x), 0, round(z)], round(f.rot), { grupoId: gIndicios })
+  vaporPao.push([round(x), 0.75, round(z)])
+}
+
+// Leste [CANÔNICO]: varais com roupas coloridas cruzando a rua, de parede a parede
+{
+  const [a0, b0] = fachadasDaRua.leste
+  for (const lx of [-1.4, 1.6]) {
+    const a = a0.naFachada(lx, 0)
+    const b = b0.naFachada(-lx, 0)
+    const comprimento = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const rot = Math.atan2(-(b[1] - a[1]), b[0] - a[0]) // eixo X do varal vai de A para B
+    objeto("cidade/Varal", "Varal da Rua dos Varais", [round((a[0] + b[0]) / 2), lx < 0 ? 3.0 : 2.85, round((a[1] + b[1]) / 2)], round(rot), {
+      grupoId: gIndicios,
+      escala: [round(comprimento / 10), 1, 1],
+    })
+  }
+  // e um entre as casas do anel, logo depois do arco
+  const { eixo, casas } = casasDaRua("leste")
+  if (casas.length === 2) {
+    const a = paredeParaRua(casas[0], eixo, 0, 0)
+    const b = paredeParaRua(casas[1], eixo, 0, 0)
+    const comprimento = Math.hypot(b.x - a.x, b.z - a.z)
+    const rot = Math.atan2(-(b.z - a.z), b.x - a.x)
+    objeto("cidade/Varal", "Varal da Rua dos Varais", [round((a.x + b.x) / 2), 2.9, round((a.z + b.z) / 2)], round(rot), {
+      grupoId: gIndicios,
+      escala: [round(comprimento / 10), 1, 1],
+    })
+  }
+}
+
+// Oeste [CANÔNICO]: uma lousa preta numa parede e um boneco de treino visível ao fundo
+{
+  const f = fachadasDaRua.oeste[0]
+  const [x, z] = f.naFachada(f.porta + 1.1, 0.12)
+  objeto("cidade/Lousa", "Lousa da Rua da Lousa", [round(x), 1.65, round(z)], round(f.rot), { grupoId: gIndicios })
+  objeto("cidade/Boneco_Treino", "Boneco de treino (ao fundo)", [-58, 0, 1.2], PI / 2 - 0.3, { grupoId: gIndicios })
+  objeto("cidade/Boneco_Treino", "Boneco de treino (ao fundo)", [-60.5, 0, -1.6], PI / 2 + 0.2, { grupoId: gIndicios })
+}
+
+// ---------------------------------------------------------------------------
+// Decoração livre (seções 1.7 e 1.8): sempre fora do círculo da praça
+// ---------------------------------------------------------------------------
+const gDecoracao = grupo("[LIVRE] Decoração")
+for (const c of colocadas) {
+  const W = larguraParede(c.tipo)
+  const D = fundoParede(c.tipo)
+  const [ex, ez] = eixoX(c.rot)
+  const [fx, fz] = eixoZ(c.rot)
+  const local = (lx, lz) => [round(c.x + ex * lx + fx * lz), 0, round(c.z + ez * lx + fz * lz)]
+  const frente = D / 2 + 0.35
+  const escolha = sorte()
+  if (escolha < 0.4) {
+    // floreira sob uma janela da fachada
+    const lx = (sorte() < 0.5 ? -1 : 1) * (W / 2 - 1)
+    objeto("cidade/Floreira", "[LIVRE] Floreira", local(lx, frente), round(c.rot), { grupoId: gDecoracao })
+  } else if (escolha < 0.75) {
+    // barris e um caixote num canto da fachada
+    const lado = sorte() < 0.5 ? -1 : 1
+    objeto("cidade/Barril", "[LIVRE] Barril", local(lado * (W / 2 - 0.5), frente + 0.1), round(sorte() * 6), { grupoId: gDecoracao })
+    objeto("cidade/Barril", "[LIVRE] Barril", local(lado * (W / 2 - 1.25), frente + 0.05), round(sorte() * 6), { grupoId: gDecoracao })
+    objeto("medieval/Prop_Crate", "[LIVRE] Caixote", local(lado * (W / 2 - 0.55), frente + 1.1), round(c.rot + sorte() * 0.4), {
+      grupoId: gDecoracao,
+      escala: [0.75, 0.75, 0.75],
+    })
+  } else {
+    // sacos encostados
+    const lado = sorte() < 0.5 ? -1 : 1
+    objeto("cidade/Saco", "[LIVRE] Saco", local(lado * (W / 2 - 0.6), frente), round(sorte() * 6), { grupoId: gDecoracao })
+    objeto("cidade/Saco", "[LIVRE] Saco", local(lado * (W / 2 - 1.2), frente + 0.1), round(sorte() * 6), {
+      grupoId: gDecoracao,
+      escala: [0.85, 0.85, 0.85],
+    })
+  }
+}
+
+// Postes de luz na borda da praça (raio 28), longe dos arcos e do painel
+const gPostes = grupo("[LIVRE] Postes de luz")
+for (let k = 0; k < 8; k++) {
+  const a = (k / 8) * 2 * PI + PI / 8 // 22,5°, 67,5°...: entre os arcos
+  const x = 28 * Math.cos(a)
+  const z = 28 * Math.sin(a)
+  const rot = olharPara(x, z) // o braço da lanterna aponta para o centro
+  objeto("cidade/Poste_Lanterna", "[LIVRE] Poste de luz", [round(x), 0, round(z)], round(rot), { grupoId: gPostes })
+  luzesNoturnas.push({
+    nome: "Poste de luz",
+    posicao: r3([x + Math.sin(rot) * 0.55, 3.1, z + Math.cos(rot) * 0.55]),
+    intensidade: 14,
+    alcance: 13,
+  })
+}
+
+// Duas árvores entre as casas (nunca dentro do círculo): nos maiores vãos entre casas vizinhas
+{
+  const vaos = []
+  for (const q of QUADRANTES) {
+    const doQuadrante = colocadas.filter((c) => c.quadrante === q.nome).sort((a, b) => a.de - b.de)
+    for (let i = 1; i < doQuadrante.length; i++) {
+      const a = doQuadrante[i - 1]
+      const b = doQuadrante[i]
+      vaos.push({ meio: (a.ate + b.de) / 2, tamanho: (b.de - a.ate) * 42 })
+    }
+  }
+  vaos.sort((a, b) => b.tamanho - a.tamanho)
+  const gArvores = grupo("[LIVRE] Árvores")
+  vaos.slice(0, 2).forEach((v, i) => {
+    objeto(`natureza-lowpoly/CommonTree_${i + 2}`, "[LIVRE] Árvore", [round(43.5 * Math.cos(v.meio)), 0, round(43.5 * Math.sin(v.meio))], round(sorte() * 6), {
+      grupoId: gArvores,
+      escala: [2.2, 2.2, 2.2],
+    })
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -230,9 +456,184 @@ async function pinturaDoChao() {
 }
 
 // ---------------------------------------------------------------------------
-// Luz, céu e câmera (provisórios: a luz da manhã é a passada 4)
+// Estados da cena (seção 1.10) com a iluminação do guia de estilo (seção 0.1)
 // ---------------------------------------------------------------------------
-const vista = { modo: "isometrica", posicao: [55, 45, 55], alvo: [0, 0, 0], zoom: 9 }
+const id = () => randomUUID()
+const CENTRO_PORTAL = [0, 3.9, 0]
+
+function luzDoPortal(intensidade, alcance) {
+  return { id: id(), nome: "Luz do Portal", posicao: CENTRO_PORTAL, cor: "#CFE8FF", intensidade, alcance }
+}
+const luzesDaNoite = () =>
+  luzesNoturnas.map((l) => ({ id: id(), nome: l.nome, posicao: l.posicao, cor: "#FFC46A", intensidade: l.intensidade, alcance: l.alcance }))
+
+// Partículas: Portal discreto, pássaros ao longe e o vapor dos pães no começo da Travessa
+function brilhoDoPortal(quantidade, opacidade) {
+  return {
+    id: id(),
+    nome: "Partículas do Portal",
+    tipo: "brilho",
+    posicao: [0, 2.6, 0],
+    area: [1.45, 1.4, 0.08],
+    altura: 2.2,
+    quantidade,
+    tamanho: 0.09,
+    cor: "#CFE8FF",
+    opacidade,
+  }
+}
+const passaros = () => ({
+  id: id(),
+  nome: "[LIVRE] Pássaros ao longe",
+  tipo: "passaros",
+  posicao: [0, 32, 0],
+  area: [75, 6, 75],
+  altura: 0,
+  quantidade: 9,
+  tamanho: 1.1,
+  cor: "#3d3d46",
+  opacidade: 0.85,
+})
+const vaporDosPaes = (opacidade) =>
+  vaporPao.map((posicao) => ({
+    id: id(),
+    nome: "Vapor dos pães",
+    tipo: "vapor",
+    posicao,
+    area: [0.45, 0, 0.2],
+    altura: 1.4,
+    quantidade: 10,
+    tamanho: 0.45,
+    cor: "#f7f3ee",
+    opacidade,
+  }))
+
+function ambiente({ topo, horizonte, base, nevoa, densidade, estrelas = false, emissores }) {
+  return {
+    nevoaAtiva: Boolean(nevoa),
+    nevoaCor: nevoa ?? "#dcebf5",
+    nevoaDensidade: densidade ?? 0.003,
+    particulas: "nenhuma",
+    particulasQuantidade: 0,
+    ceuTopo: topo,
+    ceuHorizonte: horizonte,
+    ceuBase: base,
+    estrelas,
+    emissores,
+  }
+}
+
+const SOMBRA = 58 // a sombra do sol cobre a praça, as casas e o começo das ruas
+
+const ESTADOS = {
+  // Sol baixo vindo do leste, luz quente, sombras longas e suaves; névoa só no horizonte
+  chegada: {
+    nome: "Chegada (manhã)",
+    luz: {
+      ambienteCor: "#d6e4f2",
+      ambienteIntensidade: 0.75,
+      solCor: "#FFE2B8",
+      solIntensidade: 2.6,
+      solPosicao: [105, 38, 22],
+      sombraArea: SOMBRA,
+      pontuais: [luzDoPortal(6, 8)],
+    },
+    ambiente: ambiente({
+      topo: "#6cb2e8",
+      horizonte: "#cfe6f3",
+      base: "#a9bfa4",
+      nevoa: "#e3eef5",
+      densidade: 0.0032,
+      emissores: [brilhoDoPortal(30, 0.7), passaros(), ...vaporDosPaes(0.3)],
+    }),
+  },
+  // Sol alto, luz clara e neutra, sem névoa
+  meioDia: {
+    nome: "Meio-dia",
+    luz: {
+      ambienteCor: "#e6eef5",
+      ambienteIntensidade: 0.8,
+      solCor: "#FFF6E8",
+      solIntensidade: 2.9,
+      solPosicao: [25, 115, 18],
+      sombraArea: SOMBRA,
+      pontuais: [luzDoPortal(6, 8)],
+    },
+    ambiente: ambiente({
+      topo: "#4f9fe0",
+      horizonte: "#9ED0F0",
+      base: "#a2b8a0",
+      emissores: [brilhoDoPortal(30, 0.6), passaros(), ...vaporDosPaes(0.2)],
+    }),
+  },
+  // Luz laranja-dourada vinda do oeste, sombras longas; o Portal um pouco mais visível
+  entardecer: {
+    nome: "Entardecer (pregão)",
+    luz: {
+      ambienteCor: "#e8c6b8",
+      ambienteIntensidade: 0.6,
+      solCor: "#FFB870",
+      solIntensidade: 2.3,
+      solPosicao: [-105, 30, -16],
+      sombraArea: SOMBRA,
+      pontuais: [luzDoPortal(12, 10)],
+    },
+    ambiente: ambiente({
+      topo: "#6b78c0",
+      horizonte: "#ffb48a",
+      base: "#8a7480",
+      nevoa: "#f1c7aa",
+      densidade: 0.004,
+      emissores: [brilhoDoPortal(45, 0.85), passaros(), ...vaporDosPaes(0.25)],
+    }),
+  },
+  // Lua fraca e azulada; postes acesos; o Portal vira a principal fonte de luz. Tranquila.
+  noite: {
+    nome: "Noite",
+    luz: {
+      ambienteCor: "#7f95c8",
+      ambienteIntensidade: 0.42,
+      solCor: "#7F95C8",
+      solIntensidade: 0.55,
+      solPosicao: [-40, 90, 60],
+      sombraArea: SOMBRA,
+      pontuais: [luzDoPortal(60, 22), ...luzesDaNoite()],
+    },
+    ambiente: ambiente({
+      topo: "#0b1430",
+      horizonte: "#2a3767",
+      base: "#141a2c",
+      nevoa: "#1f2a4f",
+      densidade: 0.004,
+      estrelas: true,
+      emissores: [brilhoDoPortal(70, 1)],
+    }),
+  },
+}
+
+const estados = Object.values(ESTADOS).map((e) => ({ id: id(), nome: e.nome, luz: e.luz, ambiente: e.ambiente, trilhas: [] }))
+
+// ---------------------------------------------------------------------------
+// Câmeras salvas (seção 1.11)
+// ---------------------------------------------------------------------------
+const ponto = (nome, modo, posicao, alvo, zoom = 1) => ({ id: id(), nome, vista: { modo, posicao, alvo, zoom } })
+const OLHO = 1.7
+const pontosCamera = [
+  ponto("Visão geral", "isometrica", [55, 45, 55], [0, 0, 0], 10),
+  // A ficha pede "logo ao sul do Portal, olhando para o norte", mas a narração aprovada diz que
+  // o Portal fica ATRÁS dos jogadores, e (0, 1,7, 4) cai em cima dos degraus. Esta versão põe
+  // a câmera logo ao norte dos degraus, com o Portal às costas e o Arco das Lanternas à frente.
+  ponto("Chegada", "perspectiva", [0, OLHO, -7], [0, 3, -32]),
+  ponto("Chegada (como na ficha)", "perspectiva", [0, OLHO, 4], [0, 3, -32]),
+  ponto("O Portal", "perspectiva", [0, 1.2, 10], [0, 3, 0]),
+  ponto("O painel", "perspectiva", [12, OLHO, 2], [20, 2, 0]),
+  // 10 m para dentro da praça a partir de cada arco, olhando o arco e a rua além dele
+  ponto("Arco norte (Lanternas)", "perspectiva", [0, OLHO, -22], [0, 3.5, -45]),
+  ponto("Arco sul (Pão)", "perspectiva", [0, OLHO, 22], [0, 3.5, 45]),
+  ponto("Arco leste (Fitas)", "perspectiva", [22, OLHO, 0], [45, 3.5, 0]),
+  ponto("Arco oeste (Primeira Guarda)", "perspectiva", [-22, OLHO, 0], [-45, 3.5, 0]),
+]
+const vista = pontosCamera[0].vista
 
 const cena = {
   versao: 1,
@@ -241,25 +642,16 @@ const cena = {
   salvoEm: new Date().toISOString(),
   objetos,
   grupos,
-  pontosCamera: [{ id: randomUUID(), nome: "Visão geral", vista }],
+  pontosCamera,
   cartoes: [],
   trilhas: [],
   modoCamera: "isometrica",
   vista,
-  luz: { ambienteCor: "#ffffff", ambienteIntensidade: 0.6, solIntensidade: 1.6, solPosicao: [60, 40, 10], pontuais: [] },
-  ambiente: {
-    nevoaAtiva: false,
-    nevoaCor: "#cfe0ea",
-    nevoaDensidade: 0.004,
-    particulas: "nenhuma",
-    particulasQuantidade: 0,
-    ceuTopo: "#5fa8e0",
-    ceuHorizonte: "#9ED0F0",
-    ceuBase: "#9fb3a0",
-    estrelas: false,
-  },
+  // a cena abre no estado "Chegada (manhã)"
+  luz: structuredClone(ESTADOS.chegada.luz),
+  ambiente: structuredClone(ESTADOS.chegada.ambiente),
   terreno: { corBase: COR.grama, pintura: await pinturaDoChao(), tamanho: TAMANHO_TERRENO },
-  estados: [],
+  estados,
 }
 
 writeFileSync(SAIDA, JSON.stringify(cena, null, 1))

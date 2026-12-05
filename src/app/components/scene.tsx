@@ -24,6 +24,7 @@ import Apresentacao from "./apresentacao"
 import BarraSuperior from "./barra-superior"
 import Biblioteca from "./biblioteca"
 import Ceu from "./ceu"
+import Emissores from "./emissores"
 import ControlesCamera from "./controles-camera"
 import LuzesDaCena from "./luzes-da-cena"
 import MotorDeAudio from "./motor-de-audio"
@@ -157,6 +158,7 @@ function Atmosfera() {
       {(tipo === "chuva" || tipo === "neve") && (
         <Precipitacao key={`${tipo}-${quantidade}`} tipo={tipo} quantidade={quantidade} />
       )}
+      <Emissores />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import type { ConfigAmbiente, Terreno, TipoParticula } from "./tipos"
+import type { ConfigAmbiente, Emissor, Terreno, TipoEmissor, TipoParticula, Vec3 } from "./tipos"
 
 /** Cores do céu: de cima, no horizonte e "embaixo" (o que se vê abaixo do horizonte). */
 export type PresetDeCeu = {
@@ -32,6 +32,7 @@ export function ambienteBase(): ConfigAmbiente {
     ceuHorizonte: dia.horizonte,
     ceuBase: dia.base,
     estrelas: dia.estrelas,
+    emissores: [],
   }
 }
 
@@ -51,4 +52,25 @@ export const QUANTIDADE_PADRAO: Record<TipoParticula, number> = {
   poeira: 80,
   chuva: 2000,
   neve: 800,
+}
+
+/** Valores de partida de cada tipo de emissor (o que aparece ao criar um novo no painel). */
+export const EMISSOR_PADRAO: Record<TipoEmissor, Omit<Emissor, "id" | "nome" | "tipo" | "posicao">> = {
+  fumaca: { area: [0.3, 0, 0.3], altura: 9, quantidade: 40, tamanho: 1.6, cor: "#cfcac4", opacidade: 0.5 },
+  vapor: { area: [2, 0, 2], altura: 4, quantidade: 50, tamanho: 1.4, cor: "#f4f6f8", opacidade: 0.35 },
+  nevoa: { area: [4, 0.4, 4], altura: 1, quantidade: 60, tamanho: 2.5, cor: "#eef1f4", opacidade: 0.22 },
+  brilho: { area: [1, 1, 0.2], altura: 3, quantidade: 40, tamanho: 0.12, cor: "#cfe8ff", opacidade: 0.9 },
+  passaros: { area: [40, 4, 40], altura: 0, quantidade: 8, tamanho: 1, cor: "#3a3a42", opacidade: 0.9 },
+}
+
+export const NOMES_EMISSOR: Record<TipoEmissor, string> = {
+  fumaca: "Fumaça",
+  vapor: "Vapor",
+  nevoa: "Névoa local",
+  brilho: "Brilho",
+  passaros: "Pássaros",
+}
+
+export function novoEmissor(tipo: TipoEmissor, posicao: Vec3 = [0, 0, 0], nome?: string): Emissor {
+  return { id: crypto.randomUUID(), nome: nome ?? NOMES_EMISSOR[tipo], tipo, posicao, ...structuredClone(EMISSOR_PADRAO[tipo]) }
 }
