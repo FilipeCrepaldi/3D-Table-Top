@@ -1,0 +1,53 @@
+[
+ {
+  "arquivo": "Portal",
+  "nome": "Portal de teletransporte",
+  "tipo": "Portal"
+ },
+ {
+  "arquivo": "Painel_Missoes",
+  "nome": "Painel de missões",
+  "tipo": "Painel"
+ },
+ {
+  "arquivo": "Arco",
+  "nome": "Arco de entrada",
+  "tipo": "Arco"
+ },
+ {
+  "arquivo": "Casa_A",
+  "nome": "Casa 6x6, 2 andares, reboco",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_B",
+  "nome": "Casa 6x8, 2 andares, enxaimel",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_C",
+  "nome": "Casa estreita 4x6, 2 andares",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_D",
+  "nome": "Casa larga 8x8, 1 andar",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_E",
+  "nome": "Casa 6x6, 1 andar",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_F",
+  "nome": "Casa 4x8, 2 andares, enxaimel",
+  "tipo": "Casa",
+  "ext": ".gltf"
+ }
+]

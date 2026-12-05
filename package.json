@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "catalogo": "node scripts/gerar-catalogo.mjs"
+    "catalogo": "node scripts/gerar-catalogo.mjs",
+    "cidade": "node scripts/cidade/modelos.mjs && node scripts/cidade/casas.mjs && node scripts/gerar-catalogo.mjs && node scripts/cidade/praca-central.mjs"
   },
   "keywords": [
     "rpg",
@@ -18,6 +19,9 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

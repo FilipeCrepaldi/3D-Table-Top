@@ -8286,5 +8286,113 @@
   "autor": "Quaternius",
   "origem": "https://quaternius.com/",
   "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Portal",
+  "nome": "Portal de teletransporte",
+  "nomeOriginal": "Portal",
+  "tipo": "Portal",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Portal.glb",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Painel_Missoes",
+  "nome": "Painel de missões",
+  "nomeOriginal": "Painel Missoes",
+  "tipo": "Painel",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Painel_Missoes.glb",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Arco",
+  "nome": "Arco de entrada",
+  "nomeOriginal": "Arco",
+  "tipo": "Arco",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Arco.glb",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_A",
+  "nome": "Casa 6x6, 2 andares, reboco",
+  "nomeOriginal": "Casa A",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_A.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_B",
+  "nome": "Casa 6x8, 2 andares, enxaimel",
+  "nomeOriginal": "Casa B",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_B.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_C",
+  "nome": "Casa estreita 4x6, 2 andares",
+  "nomeOriginal": "Casa C",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_C.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_D",
+  "nome": "Casa larga 8x8, 1 andar",
+  "nomeOriginal": "Casa D",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_D.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_E",
+  "nome": "Casa 6x6, 1 andar",
+  "nomeOriginal": "Casa E",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_E.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
+ },
+ {
+  "id": "cidade/Casa_F",
+  "nome": "Casa 4x8, 2 andares, enxaimel",
+  "nomeOriginal": "Casa F",
+  "tipo": "Casa",
+  "estilo": "Cidade dos Começos",
+  "arquivo": "/models/cidade/Casa_F.gltf",
+  "pacote": "Cidade dos Começos",
+  "autor": "Tabletop 3D (casas montadas com peças do Quaternius)",
+  "origem": "scripts/cidade",
+  "licenca": "CC0 1.0"
  }
 ]

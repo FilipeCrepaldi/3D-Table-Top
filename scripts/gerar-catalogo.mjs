@@ -10,7 +10,7 @@
 //
 // Para incluir um pacote novo: coloque os modelos em public/models/<pasta>, acrescente uma
 // entrada em PACOTES e, se preciso, palavras em PALAVRAS e tipos nas tabelas.
-import { readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const RAIZ = "public/models"
@@ -370,6 +370,26 @@ for (const pacote of PACOTES) {
       origem: "https://quaternius.com/",
       licenca: "CC0 1.0",
       ...(pacote.escala ? { escala: pacote.escala } : {}),
+    })
+  }
+}
+
+// Modelos próprios da Cidade dos Começos (gerados por scripts/cidade/*.mjs). Os nomes
+// e tipos vêm da lista que esses scripts gravam junto com os modelos.
+const CIDADE = join(RAIZ, "cidade", "modelos.json")
+if (existsSync(CIDADE)) {
+  for (const m of JSON.parse(readFileSync(CIDADE, "utf8"))) {
+    assets.push({
+      id: `cidade/${m.arquivo}`,
+      nome: m.nome,
+      nomeOriginal: m.arquivo.replace(/_/g, " "),
+      tipo: m.tipo,
+      estilo: "Cidade dos Começos",
+      arquivo: `/models/cidade/${m.arquivo}${m.ext ?? ".glb"}`,
+      pacote: "Cidade dos Começos",
+      autor: "Tabletop 3D (casas montadas com peças do Quaternius)",
+      origem: "scripts/cidade",
+      licenca: "CC0 1.0",
     })
   }
 }
