@@ -44,9 +44,15 @@ botões de exportar e importar `.json` da barra do topo.
 ### Cenas de exemplo
 
 A pasta `exemplos/` traz cenas prontas: a **Taverna do Javali** (exterior, salão
-e quartos) e **Innsmouth** (uma ilha-cidade sombria). Abra o app, clique em
+e quartos), **Innsmouth** (uma ilha-cidade sombria) e a **Cidade dos Começos**
+(a Praça Central e a maquete da cidade inteira). Abra o app, clique em
 importar (seta para cima, na barra do topo) e escolha um dos arquivos
 `.tabletop.json`.
+
+Os modelos próprios da Cidade dos Começos (Portal, arcos, casas, marcos da
+maquete) e as duas cenas são gerados por `npm run cidade`; os arquivos já vêm
+prontos, então só é preciso rodar de novo depois de mudar os scripts em
+`scripts/cidade/`.
 
 ### Atalhos
 
