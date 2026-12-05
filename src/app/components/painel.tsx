@@ -240,6 +240,15 @@ export default function Painel() {
                   desabilitado={objetoBloqueado}
                   aoMudar={(escala) => atualizar(selecionado.id, { escala })}
                 />
+                <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={selecionado.semSombra !== true}
+                    disabled={objetoBloqueado}
+                    onChange={(e) => atualizar(selecionado.id, { semSombra: e.target.checked ? undefined : true })}
+                  />
+                  Projeta sombra
+                </label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <button onClick={() => alternarTravaObjeto(selecionado.id)}>
                     {selecionado.travado ? <Unlock size={15} /> : <Lock size={15} />}{" "}

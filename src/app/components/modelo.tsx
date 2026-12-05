@@ -9,6 +9,8 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 type ModeloProps = {
   /** URL do modelo: caminho a partir de /public ou blob: de um arquivo importado */
   arquivo: string
+  /** Não projeta sombra (continua recebendo) */
+  semSombra?: boolean
 } & ThreeElements["group"] // aceita position, rotation, scale etc.
 
 // Se um modelo falhar ao carregar (arquivo corrompido, por exemplo), o erro
@@ -30,7 +32,7 @@ export class LimiteDeErro extends Component<{ arquivo: string; children: ReactNo
 }
 
 // Carrega um modelo glTF/GLB e o desenha na cena.
-function ModeloInterno({ arquivo, ...props }: ModeloProps) {
+function ModeloInterno({ arquivo, semSombra = false, ...props }: ModeloProps) {
   // useGLTF baixa o arquivo uma vez e guarda em cache (suspende até carregar)
   const { scene } = useGLTF(arquivo)
 
@@ -43,12 +45,12 @@ function ModeloInterno({ arquivo, ...props }: ModeloProps) {
     copia.traverse((obj) => {
       const mesh = obj as Mesh
       if (mesh.isMesh) {
-        mesh.castShadow = true
+        mesh.castShadow = !semSombra
         mesh.receiveShadow = true
       }
     })
     return copia
-  }, [scene])
+  }, [scene, semSombra])
 
   return (
     <group {...props}>

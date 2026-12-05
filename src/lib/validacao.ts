@@ -42,6 +42,7 @@ function validarObjeto(o: unknown): ObjetoCena | null {
     grupoId: ehTexto(o.grupoId) ? o.grupoId : undefined,
     travado: o.travado === true ? true : undefined,
     oculto: o.oculto === true ? true : undefined,
+    semSombra: o.semSombra === true ? true : undefined,
     posicao: o.posicao,
     rotacao: o.rotacao,
     escala: o.escala,

@@ -130,5 +130,197 @@
   "nome": "Casa 4x8, 2 andares, enxaimel",
   "tipo": "Casa",
   "ext": ".gltf"
+ },
+ {
+  "arquivo": "Casa_Simples_Reboco",
+  "nome": "Casa simples de reboco (maquete)",
+  "tipo": "Casa",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Casa_Simples_Madeira",
+  "nome": "Casa simples de madeira clara (maquete)",
+  "tipo": "Casa",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Casa_Simples_Baixa",
+  "nome": "Casa térrea com chaminé (maquete)",
+  "tipo": "Casa",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Oficina_Pedra",
+  "nome": "Oficina de pedra com forno aceso",
+  "tipo": "Oficina",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Forja",
+  "nome": "Forja da Primeira Chama",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Entreposto",
+  "nome": "Entreposto das Quatro Rotas",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Banca_Toldo_Vermelho",
+  "nome": "Banca com toldo (vermelho)",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Banca_Toldo_Amarelo",
+  "nome": "Banca com toldo (amarelo)",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Banca_Toldo_Azul",
+  "nome": "Banca com toldo (azul)",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Banca_Toldo_Verde",
+  "nome": "Banca com toldo (verde)",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Sino_Patio",
+  "nome": "Sino de bronze do Pátio do Sino",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Caixote_Ervas",
+  "nome": "Caixote de ervas",
+  "tipo": "Comércio",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Padaria_Forno",
+  "nome": "Forno da Aurora (padaria)",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Mesa_Comprida",
+  "nome": "Mesa comprida com bancos",
+  "tipo": "Mobília",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Taverna",
+  "nome": "Taverna com varanda larga",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Largo_Elevado",
+  "nome": "Largo do Caldeirão (plataforma de pedra)",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Caldeirao",
+  "nome": "Caldeirão de ferro gigante",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Escadaria",
+  "nome": "Escadaria da Fumaça Doce",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Adega",
+  "nome": "Porta da adega",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Pousada_Porta_Azul",
+  "nome": "Pousada da Porta Azul",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Canal",
+  "nome": "Canal (trecho de 10 m)",
+  "tipo": "Água",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Ponte_Recados",
+  "nome": "Ponte dos Recados (fitas no corrimão)",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Palco_Lua_Cheia",
+  "nome": "Palco da Lua Cheia",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Termas",
+  "nome": "Termas da Pedra Morna",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Relogio_Sol",
+  "nome": "Relógio de sol",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Horta_Sete_Cercas",
+  "nome": "Horta das Sete Cercas",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Colina",
+  "nome": "Colina gramada",
+  "tipo": "Natureza",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Torre_Pombos",
+  "nome": "Torre dos Pombos",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Escola_Esgrima",
+  "nome": "Escola de Esgrima Linha Firme",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Biblioteca",
+  "nome": "Biblioteca da Pena Gasta",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Escola_Rumo_Certo",
+  "nome": "Escola do Rumo Certo (bússola na parede)",
+  "tipo": "Marco",
+  "ext": ".glb"
+ },
+ {
+  "arquivo": "Oficina_Maos_Abertas",
+  "nome": "Oficina das Mãos Abertas",
+  "tipo": "Marco",
+  "ext": ".glb"
  }
 ]

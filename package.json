@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "catalogo": "node scripts/gerar-catalogo.mjs",
-    "cidade": "node scripts/cidade/modelos.mjs && node scripts/cidade/casas.mjs && node scripts/gerar-catalogo.mjs && node scripts/cidade/praca-central.mjs"
+    "cidade": "node scripts/cidade/modelos.mjs && node scripts/cidade/casas.mjs && node scripts/cidade/maquete-modelos.mjs && node scripts/gerar-catalogo.mjs && node scripts/cidade/praca-central.mjs && node scripts/cidade/maquete.mjs"
   },
   "keywords": [
     "rpg",

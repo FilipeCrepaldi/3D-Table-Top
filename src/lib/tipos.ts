@@ -41,6 +41,8 @@ export type ObjetoCena = {
   travado?: boolean
   /** Objeto oculto não aparece na cena (dá para revelar depois) */
   oculto?: boolean
+  /** Não projeta sombra do sol (deixa cenas grandes, como maquetes, mais leves) */
+  semSombra?: boolean
   posicao: Vec3
   /** Em radianos */
   rotacao: Vec3

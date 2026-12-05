@@ -134,7 +134,7 @@ export default function ObjetosDaCena() {
 
     const url = urls.get(o.assetId)
     if (!url) return null // catálogo ainda carregando, ou asset removido
-    return <Modelo key={o.id} {...comum} arquivo={url} />
+    return <Modelo key={o.id} {...comum} arquivo={url} semSombra={o.semSombra === true} />
   }
 
   return (
